@@ -1,15 +1,19 @@
 // Mixpanel configuration and utilities
 import mixpanel from 'mixpanel-browser';
 
-// Configuration (exact same as original HTML)
+// Configuration
 const config = {
   mixpanel: {
-    token: "9ebe956e79a1871840a7eba49f9c4106",
+    token: import.meta.env.VITE_MIXPANEL_TOKEN || "",
     debug: false,
     track_pageview: true,
     persistence: "localStorage"
   }
 };
+
+if (!config.mixpanel.token) {
+  console.warn('Mixpanel token is missing. Please set the VITE_MIXPANEL_TOKEN environment variable.');
+}
 
 // Initialize Mixpanel
 try {
