@@ -50,6 +50,7 @@ npm run dev
 - 🎮 Interactive Kowai creature collection
 - 📊 User progress tracking and statistics
 - 🎯 Educational quest integration
+- 📚 **Book Reader** - Image-based online reading feature with page navigation
 - 📱 Fully responsive design
 - 🎨 Dark theme with magical gradients
 - ✨ Smooth animations with Framer Motion
