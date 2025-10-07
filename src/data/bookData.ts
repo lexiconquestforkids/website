@@ -20,16 +20,16 @@ export interface Book {
 }
 
 export const sampleBook: Book = {
-  id: 'sample-book-1',
+  id: 'issue1v1',
   title: 'My First Book',
   pages: [
     {
       pageNumber: 1,
-      imageUrl: '/books/page1.jpg',
+      imageUrl: '/books/issue1v1-page1.jpg',
     },
     {
       pageNumber: 2,
-      imageUrl: '/books/page2.jpg',
+      imageUrl: '/books/issue1v1-page2.jpg',
     },
   ]
 };
