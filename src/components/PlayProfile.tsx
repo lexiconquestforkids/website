@@ -1,11 +1,12 @@
 import { motion } from 'framer-motion';
-import { Shield, Star, Search, Heart } from 'lucide-react';
+import { Shield, Star, Search, Heart, BookOpen } from 'lucide-react';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 import { KowaiCard } from './KowaiCard';
 import { PlayHeader } from './PlayHeader';
 import { KowaiModal } from './KowaiModal';
 import { EggModal } from './EggModal';
+import { BookReader } from './BookReader';
 import { Quest1 } from './Quest1';
 import { Quest2 } from './Quest2';
 import { Quest3 } from './Quest3';
@@ -16,6 +17,7 @@ import { Footer } from './Footer';
 import { useState, useEffect } from 'react';
 import { trackEvent } from '../lib/mixpanel';
 import { usePlayAuth } from '../contexts/PlayAuthContext';
+import { sampleBook } from '../data/bookData';
 
 // Current issue configuration - hardcoded for now
 const MAX_QUESTS_PER_ISSUE = 6; // Issue1 has 6 quests
@@ -31,6 +33,9 @@ export function PlayProfile() {
   
   // Quest state
   const [currentQuest, setCurrentQuest] = useState<number | null>(null);
+  
+  // Book reader state
+  const [showBookReader, setShowBookReader] = useState(false);
 
   // Initialize quest state (never auto-start quests)
   useEffect(() => {
@@ -80,6 +85,23 @@ export function PlayProfile() {
 
   const handleCloseEggModal = () => {
     setShowEggModal(false);
+  };
+
+  const handleOpenBookReader = () => {
+    trackEvent('Book Reader Opened', {
+      bookId: sampleBook.id,
+      bookTitle: sampleBook.title,
+      trainerId: currentTrainer?.uid,
+      trainerName: currentTrainer ? `${currentTrainer.firstName} ${currentTrainer.lastName}` : null,
+      trainerAge: currentTrainer?.age,
+      eventTime: Date.now()
+    });
+    
+    setShowBookReader(true);
+  };
+
+  const handleCloseBookReader = () => {
+    setShowBookReader(false);
   };
 
   // Handle starting a new quest
@@ -189,6 +211,16 @@ export function PlayProfile() {
   // Check if user has started quests (for button text)
   const hasStartedQuests = currentIssueProgress && currentIssueProgress.lastCompletedQuest > 0;
 
+  // Render book reader if active
+  if (showBookReader) {
+    return (
+      <BookReader 
+        book={sampleBook}
+        onClose={handleCloseBookReader}
+      />
+    );
+  }
+
   // Render quest pages if active
   if (currentQuest === 1) {
     return (
@@ -270,24 +302,38 @@ export function PlayProfile() {
                 {isIssueCompleted ? (
                   <>
                     <p className="text-lg sm:text-xl md:text-2xl text-slate-100 mb-6 sm:mb-10 drop-shadow-lg font-medium">🎉 Congratulations! You've completed Issue 1! 🎉</p>
-                    <div className="relative inline-block">
+                    <div className="flex flex-col sm:flex-row gap-4 items-center justify-center">
                       <Button 
                         onClick={handleBeginQuest}
                         className="relative px-8 sm:px-16 py-4 sm:py-6 bg-gradient-to-r from-purple-600 via-blue-600 to-indigo-600 hover:from-purple-500 hover:via-blue-500 hover:to-indigo-500 text-white font-black text-lg sm:text-2xl rounded-2xl shadow-xl hover:shadow-purple-500/30 hover:scale-105 transition-all duration-300 border-0"
                       >
                         <span className="relative z-10">Get Issue 2</span>
                       </Button>
+                      <Button 
+                        onClick={handleOpenBookReader}
+                        className="relative px-8 sm:px-12 py-4 sm:py-6 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-lg sm:text-xl rounded-2xl shadow-xl hover:shadow-emerald-500/30 hover:scale-105 transition-all duration-300 border-0 flex items-center gap-2"
+                      >
+                        <BookOpen className="h-6 w-6" />
+                        <span className="relative z-10">Read a Book</span>
+                      </Button>
                     </div>
                   </>
                 ) : (
                   <>
                     <p className="text-lg sm:text-xl md:text-2xl text-slate-100 mb-6 sm:mb-10 drop-shadow-lg font-medium">Your magical journey awaits!</p>
-                    <div className="relative inline-block">
+                    <div className="flex flex-col sm:flex-row gap-4 items-center justify-center">
                       <Button 
                         onClick={handleBeginQuest}
                         className="relative px-8 sm:px-16 py-4 sm:py-6 bg-gradient-to-r from-purple-600 via-blue-600 to-indigo-600 hover:from-purple-500 hover:via-blue-500 hover:to-indigo-500 text-white font-black text-lg sm:text-2xl rounded-2xl shadow-xl hover:shadow-purple-500/30 hover:scale-105 transition-all duration-300 border-0"
                       >
                         <span className="relative z-10">{hasStartedQuests ? 'Continue Your Quest' : 'Begin Your Quest'}</span>
+                      </Button>
+                      <Button 
+                        onClick={handleOpenBookReader}
+                        className="relative px-8 sm:px-12 py-4 sm:py-6 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-lg sm:text-xl rounded-2xl shadow-xl hover:shadow-emerald-500/30 hover:scale-105 transition-all duration-300 border-0 flex items-center gap-2"
+                      >
+                        <BookOpen className="h-6 w-6" />
+                        <span className="relative z-10">Read a Book</span>
                       </Button>
                     </div>
                   </>
