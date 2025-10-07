@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Shield, Star, Search, Heart, BookOpen } from 'lucide-react';
+import { Shield, Star, Search, Heart, BookOpen, Gamepad2 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 import { KowaiCard } from './KowaiCard';
@@ -7,6 +7,7 @@ import { PlayHeader } from './PlayHeader';
 import { KowaiModal } from './KowaiModal';
 import { EggModal } from './EggModal';
 import { BookReader } from './BookReader';
+import { GameReader } from './GameReader';
 import { Quest1 } from './Quest1';
 import { Quest2 } from './Quest2';
 import { Quest3 } from './Quest3';
@@ -18,6 +19,7 @@ import { useState, useEffect } from 'react';
 import { trackEvent } from '../lib/mixpanel';
 import { usePlayAuth } from '../contexts/PlayAuthContext';
 import { sampleBook } from '../data/bookData';
+import { sampleGame } from '../data/gameData';
 
 // Current issue configuration - hardcoded for now
 const MAX_QUESTS_PER_ISSUE = 6; // Issue1 has 6 quests
@@ -36,6 +38,9 @@ export function PlayProfile() {
   
   // Book reader state
   const [showBookReader, setShowBookReader] = useState(false);
+  
+  // Game reader state
+  const [showGameReader, setShowGameReader] = useState(false);
 
   // Initialize quest state (never auto-start quests)
   useEffect(() => {
@@ -102,6 +107,23 @@ export function PlayProfile() {
 
   const handleCloseBookReader = () => {
     setShowBookReader(false);
+  };
+
+  const handleOpenGameReader = () => {
+    trackEvent('Game Reader Opened', {
+      gameId: sampleGame.id,
+      gameTitle: sampleGame.title,
+      trainerId: currentTrainer?.uid,
+      trainerName: currentTrainer ? `${currentTrainer.firstName} ${currentTrainer.lastName}` : null,
+      trainerAge: currentTrainer?.age,
+      eventTime: Date.now()
+    });
+    
+    setShowGameReader(true);
+  };
+
+  const handleCloseGameReader = () => {
+    setShowGameReader(false);
   };
 
   // Handle starting a new quest
@@ -221,6 +243,16 @@ export function PlayProfile() {
     );
   }
 
+  // Render game reader if active
+  if (showGameReader) {
+    return (
+      <GameReader 
+        game={sampleGame}
+        onClose={handleCloseGameReader}
+      />
+    );
+  }
+
   // Render quest pages if active
   if (currentQuest === 1) {
     return (
@@ -316,6 +348,13 @@ export function PlayProfile() {
                         <BookOpen className="h-6 w-6" />
                         <span className="relative z-10">Read a Book</span>
                       </Button>
+                      <Button 
+                        onClick={handleOpenGameReader}
+                        className="relative px-8 sm:px-12 py-4 sm:py-6 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white font-black text-lg sm:text-xl rounded-2xl shadow-xl hover:shadow-pink-500/30 hover:scale-105 transition-all duration-300 border-0 flex items-center gap-2"
+                      >
+                        <Gamepad2 className="h-6 w-6" />
+                        <span className="relative z-10">Play the Game</span>
+                      </Button>
                     </div>
                   </>
                 ) : (
@@ -334,6 +373,13 @@ export function PlayProfile() {
                       >
                         <BookOpen className="h-6 w-6" />
                         <span className="relative z-10">Read a Book</span>
+                      </Button>
+                      <Button 
+                        onClick={handleOpenGameReader}
+                        className="relative px-8 sm:px-12 py-4 sm:py-6 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white font-black text-lg sm:text-xl rounded-2xl shadow-xl hover:shadow-pink-500/30 hover:scale-105 transition-all duration-300 border-0 flex items-center gap-2"
+                      >
+                        <Gamepad2 className="h-6 w-6" />
+                        <span className="relative z-10">Play the Game</span>
                       </Button>
                     </div>
                   </>
